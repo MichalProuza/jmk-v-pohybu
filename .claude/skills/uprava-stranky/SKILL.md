@@ -50,6 +50,7 @@ Nástroj Read používej jen s `offset`/`limit` mimo datové řádky. Edit fungu
   - Dlouhá expozice (`expo`, `expPaint`, `setExpo`), uložení PNG
   - časová osa `drawScrub`, play/rychlost, legenda
   - Teď: `pragueNow`, `setLive` (`live` = čas podle hodin, `speed=1`; ukončí ho pauza, posun času, volba rychlosti)
+  - `// ===== prohlídka dne` – `tourBuild` (kroky z jízdního řádu), `setTour`, `tourGo`, `tourStep` (volá `frame`); každý zásah uživatele volá `setTour(false)`
   - `// ===== places: card` – karta obce (`select(p,zoom,st)`, `selStop` = kliknutá zastávka, `showBox`, `zoomTo`)
   - `// ===== dojezd` – dojezd do hodiny: `isoBuild` (spoje podle odjezdu `CN`, pěší přesuny `FP`), `isoRun` (průchod spoji),
     `drawIso` (vlastní plátno `isoC`, barvy `--iso0`…`--iso5`), `setIso`
@@ -67,7 +68,7 @@ Nástroj Read používej jen s `offset`/`limit` mimo datové řádky. Edit fungu
   a syntaxe přitom projde, chybu odhalí jen ověření chování, např. parametrů adresy).
 - **Přepínací tlačítko**: `<button id="xB" aria-pressed="false" title="…">` v `.dock .ctrls` nebo `.finder`,
   funkce `setX(v)` nastaví stav, `aria-pressed`, `netDirty=true` pokud se mění mapa, a zavolá `setHash()`.
-- **Adresa (hash)**: stav, který má přežít reload, přidej do `hashParts()` (`1953`, `bezsite`, `druhy=`, `expozice`,
+- **Adresa (hash)**: stav, který má přežít reload, přidej do `hashParts()` (`1953`, `bezsite`, `druhy=`, `prohlidka`, `expozice`,
   `rekordy`, `obec=`, `dojezd`) a do čtení hashe na konci skriptu. Okamžik (`cas=`, `pohled=`, `spoj=`) je jen ve sdíleném odkazu.
 - **Karty**: najednou je otevřená jen jedna – při otevření zavři ostatní (`select(-1)`, `selVeh(-1)`, `setRec(false)`)
   a přepni `document.body.classList.toggle('card-open', …)` (na mobilu skryje dock).
