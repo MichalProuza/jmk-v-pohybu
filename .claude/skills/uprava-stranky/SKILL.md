@@ -67,7 +67,7 @@ Nástroj Read používej jen s `offset`/`limit` mimo datové řádky. Edit fungu
   a syntaxe přitom projde, chybu odhalí jen ověření chování, např. parametrů adresy).
 - **Přepínací tlačítko**: `<button id="xB" aria-pressed="false" title="…">` v `.dock .ctrls` nebo `.finder`,
   funkce `setX(v)` nastaví stav, `aria-pressed`, `netDirty=true` pokud se mění mapa, a zavolá `setHash()`.
-- **Adresa (hash)**: stav, který má přežít reload, přidej do `hashParts()` (`1953`, `bezsite`, `expozice`,
+- **Adresa (hash)**: stav, který má přežít reload, přidej do `hashParts()` (`1953`, `bezsite`, `druhy=`, `expozice`,
   `rekordy`, `obec=`, `dojezd`) a do čtení hashe na konci skriptu. Okamžik (`cas=`, `pohled=`, `spoj=`) je jen ve sdíleném odkazu.
 - **Karty**: najednou je otevřená jen jedna – při otevření zavři ostatní (`select(-1)`, `selVeh(-1)`, `setRec(false)`)
   a přepni `document.body.classList.toggle('card-open', …)` (na mobilu skryje dock).

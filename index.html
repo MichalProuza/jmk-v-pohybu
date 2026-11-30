@@ -361,16 +361,26 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
 const scrub=document.getElementById('scrub'),sctx=scrub.getContext('2d');
 function drawScrub(){const w=scrub.width/dpr,h=scrub.height/dpr,top=4,bot=h-14;sctx.setTransform(dpr,0,0,dpr,0,0);sctx.clearRect(0,0,w,h);
   const base=new Float32Array(1440);
+  // měřítko podle špičky zapnutých druhů dopravy, aby byl graf čitelný i pro samotné tramvaje nebo vlaky
+  let pk=1,pm=0;for(let m=0;m<1440;m++){let s=0;for(let k=0;k<NM;k++)if(on[k])s+=act[k][m];if(s>pk){pk=s;pm=m;}}
   for(let k=0;k<NM;k++){if(!on[k])continue;sctx.fillStyle=css[MODES[k][0]];sctx.globalAlpha=.75;sctx.beginPath();
-    for(let m=0;m<1440;m+=2){const x=m/1440*w;sctx.lineTo(x,bot-(base[m]+act[k][m])/peak*(bot-top));}
-    for(let m=1438;m>=0;m-=2){const x=m/1440*w;sctx.lineTo(x,bot-base[m]/peak*(bot-top));}
+    for(let m=0;m<1440;m+=2){const x=m/1440*w;sctx.lineTo(x,bot-(base[m]+act[k][m])/pk*(bot-top));}
+    for(let m=1438;m>=0;m-=2){const x=m/1440*w;sctx.lineTo(x,bot-base[m]/pk*(bot-top));}
     sctx.fill();for(let m=0;m<1440;m++)base[m]+=act[k][m];}
   sctx.globalAlpha=1;sctx.fillStyle=css['ink-2'];sctx.font='500 11px '+getComputedStyle(document.body).fontFamily;sctx.textAlign='center';
   const st=w<500?6:3;for(let hh=0;hh<=24;hh+=st){const x=hh/24*w;sctx.textAlign=hh===0?'left':hh===24?'right':'center';sctx.fillText(hh+':00',x,h-1);}
-  const x=t/86400*w;sctx.fillStyle=css['ink'];sctx.fillRect(x-1,0,2,bot+2);sctx.beginPath();sctx.arc(x,2,4,0,6.283);sctx.fill();}
+  const x=t/86400*w;sctx.fillStyle=css['ink'];sctx.fillRect(x-1,0,2,bot+2);sctx.beginPath();sctx.arc(x,2,4,0,6.283);sctx.fill();
+  // štítek: pod ukazatelem čas a počet vozidel v té minutě, jinak špička dne
+  const hm=sHov>=0?sHov:pm,n=base[hm],hx=hm/1440*w;if(pk<2&&sHov<0)return;
+  const txt=(sHov<0?'špička ':'')+hhmm(hm*60)+' · '+n.toLocaleString('cs-CZ')+' '+(n===1?'vozidlo':n>1&&n<5?'vozidla':'vozidel');
+  if(sHov>=0){sctx.fillStyle=css['ink-2'];sctx.fillRect(hx-.5,top,1,bot-top);}
+  sctx.font='600 12px '+getComputedStyle(document.body).fontFamily;const tw=sctx.measureText(txt).width+12,lx=Math.max(0,Math.min(w-tw,sHov>=0?hx-tw/2:hx+8>w-tw?hx-8-tw:hx+8));
+  sctx.globalAlpha=.88;sctx.fillStyle=css['bg'];sctx.fillRect(lx,top+1,tw,17);sctx.globalAlpha=1;sctx.fillStyle=css['ink'];sctx.textAlign='left';sctx.fillText(txt,lx+6,top+14);}
+let sHov=-1;function hover(e){const r=scrub.getBoundingClientRect();sHov=Math.max(0,Math.min(1439,Math.floor((e.clientX-r.left)/r.width*1440)));}
 function seek(e){setLive(false);const r=scrub.getBoundingClientRect();t=Math.max(0,Math.min(86340,(e.clientX-r.left)/r.width*86400));}
-scrub.addEventListener('pointerdown',e=>{scrub.setPointerCapture(e.pointerId);seek(e);scrub.onpointermove=seek;});
-scrub.addEventListener('pointerup',()=>scrub.onpointermove=null);
+scrub.addEventListener('pointerdown',e=>{scrub.setPointerCapture(e.pointerId);seek(e);hover(e);scrub.onpointermove=seek;});
+scrub.addEventListener('pointermove',hover);scrub.addEventListener('pointerleave',()=>sHov=-1);
+for(const ev of['pointerup','pointercancel'])scrub.addEventListener(ev,e=>{scrub.onpointermove=null;if(e.pointerType!=='mouse')sHov=-1;});
 // Zkratky nezasahují do psaní, tlačítek, odkazů ani modifikovaných zkratek prohlížeče.
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
   const el=e.target;if(el instanceof Element&&el.closest('input,textarea,select,button,a,[contenteditable]:not([contenteditable="false"]),[role="button"]'))return;
@@ -395,9 +405,12 @@ function setLive(v){if(!v&&!live)return;live=v;nowB.setAttribute('aria-pressed',
   const n=pragueNow();liveOff=n.s-performance.now()/1000;t=Math.min(86340,n.s);speed=1;document.querySelectorAll('.spd button').forEach(x=>x.setAttribute('aria-pressed',false));
   if(!playing){playing=true;setPlayIcon();}}
 nowB.onclick=()=>setLive(true);
-const leg=document.getElementById('leg'),legB=[];
-MODES.forEach(([k,n],i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed','true');b.innerHTML=`<i style="background:var(--${k})"></i>${n} <b>0</b>`;
-  b.onclick=()=>{on[i]^=1;b.setAttribute('aria-pressed',!!on[i]);};leg.appendChild(b);legB.push(b.querySelector('b'));});
+const leg=document.getElementById('leg'),legB=[],legBtn=[];
+// filtr druhů dopravy: klik přepne jeden, dvojklik nebo Shift + klik nechá jen ten jeden (podruhé vrátí všechny); stav je v adrese jako druhy=
+function setModes(a){a.forEach((v,i)=>{on[i]=v?1:0;legBtn[i].setAttribute('aria-pressed',!!v);});setHash();}
+function soloMode(i){const solo=on.every((v,j)=>!!v===(j===i));setModes(on.map((v,j)=>solo||j===i));}
+MODES.forEach(([k,n],i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed','true');b.title='Kliknutím vypnout nebo zapnout, dvojklikem nechat jen tento druh dopravy';b.innerHTML=`<i style="background:var(--${k})"></i>${n} <b>0</b>`;
+  b.onclick=e=>{if(e.shiftKey)soloMode(i);else setModes(on.map((v,j)=>j===i?!v:v));};b.ondblclick=()=>soloMode(i);leg.appendChild(b);legBtn.push(b);legB.push(b.querySelector('b'));});
 const note=document.createElement('span');note.className='note';note.textContent='Táhni mapu, kolečkem přibliž, klikni na vozidlo nebo zastávku. Polohy jsou dopočtené z jízdního řádu a vedené po trasách linek (síť IDS JMK, data.brno.cz).';leg.appendChild(note);
 // ===== places: card
 const PL=DATA.places,SP=DATA.stopPlace,NPL=PL.length;
@@ -589,7 +602,7 @@ async function share(btn){const url=shareUrl(),txt=btn.textContent;
   catch(e){if(e&&e.name==='AbortError')return;prompt('Zkopíruj odkaz:',url);}}
 shareB.onclick=()=>share(shareB);document.getElementById('vShare').onclick=e=>share(e.currentTarget);
 // hash
-function hashParts(){return[sel>=0?'obec='+encodeURIComponent(PL[sel][0]):'',iso?(selStop>=0?'dojezd='+encodeURIComponent(stopName(selStop)):'dojezd'):'',typeof hist!=='undefined'&&hist?'1953':'',lines?'':'bezsite',typeof expo!=='undefined'&&expo?'expozice':'',typeof rec!=='undefined'&&!rec.hidden?'rekordy':''].filter(Boolean);}
+function hashParts(){return[sel>=0?'obec='+encodeURIComponent(PL[sel][0]):'',iso?(selStop>=0?'dojezd='+encodeURIComponent(stopName(selStop)):'dojezd'):'',typeof hist!=='undefined'&&hist?'1953':'',lines?'':'bezsite',on.every(Boolean)?'':'druhy='+MODES.filter((m,k)=>on[k]).map(m=>m[0]).join(','),typeof expo!=='undefined'&&expo?'expozice':'',typeof rec!=='undefined'&&!rec.hidden?'rekordy':''].filter(Boolean);}
 function setHash(){const h=hashParts().join('&');try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}catch(e){}}
 // click on map selects nearest place
 let downAt=null;map.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY,performance.now()];});
@@ -713,7 +726,7 @@ addEventListener('resize',()=>{resize();if(hist){swX=Math.min(swX,W);placeSwipe(
 resize();fit();readCss();setPlayIcon();
 {const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/obec=([^&]+)/);
  {const n=pragueNow();if(n.d!==DATA.date)nowB.hidden=true;}  // Teď jen v den jízdního řádu
- if(/1953/.test(h))setHist(true);if(/(^|&)bezsite($|&)/.test(h))setLines(false);if(/(^|&)expozice($|&)/.test(h))setExpo(true);if(/(^|&)rekordy($|&)/.test(h))setRec(true);
+ if(/1953/.test(h))setHist(true);if(/(^|&)bezsite($|&)/.test(h))setLines(false);{const d=h.match(/(?:^|&)druhy=([^&]*)/);if(d){const a=d[1].split(',');setModes(MODES.map(m=>a.includes(m[0])));}}if(/(^|&)expozice($|&)/.test(h))setExpo(true);if(/(^|&)rekordy($|&)/.test(h))setRec(true);
  if(m){const i=PL.findIndex(p=>p[0]===m[1]);if(i>=0)select(i);}
  const tm=h.match(/(?:^|&)cas=(\d{1,2}):(\d{2})/),pv=h.match(/(?:^|&)pohled=([\d.]+),([\d.]+),(\d+)/),sp=h.match(/(?:^|&)spoj=([^@&]+)@(\d{1,2}):(\d{2})/);
  if(tm){t=Math.min(86340,tm[1]*3600+tm[2]*60);playing=false;setPlayIcon();}

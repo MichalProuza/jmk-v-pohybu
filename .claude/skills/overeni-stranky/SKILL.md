@@ -34,6 +34,7 @@ Snímky si prohlédni nástrojem Read (je to obrázek) a když je výsledek pro 
 | `rekordy` | karta Rekordy dne |
 | `expozice` | Dlouhá expozice |
 | `bezsite` | vypnutá síť linek |
+| `druhy=tram,train` | jen vybrané druhy dopravy (klíče z `MODES`) |
 
 Parametry se spojují `&`. Po načtení stránka `cas/pohled/spoj` z adresy odstraní, to je správně.
 
