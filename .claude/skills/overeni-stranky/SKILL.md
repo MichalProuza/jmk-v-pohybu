@@ -33,7 +33,9 @@ Snímky si prohlédni nástrojem Read (je to obrázek) a když je výsledek pro 
 | `1953` | režim Brno v roce 1953 |
 | `rekordy` | karta Rekordy dne |
 | `expozice` | Dlouhá expozice |
+| `prohlidka` | prohlídka dne (běží, snímek zachytí první zastavení) |
 | `bezsite` | vypnutá síť linek |
+| `druhy=tram,train` | jen vybrané druhy dopravy (klíče z `MODES`) |
 
 Parametry se spojují `&`. Po načtení stránka `cas/pohled/spoj` z adresy odstraní, to je správně.
 

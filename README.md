@@ -16,6 +16,14 @@ přepíná mezi výřezem Brna a celým krajem. V dolní liště je dál přehr�
 (**Pomalu**, **24 h za 90 s**, **Rychle**), časová osa s grafem počtu vozidel během dne (kliknutím nebo tažením
 se čas přetočí) a legenda: každý druh dopravy (tramvaje, trolejbusy, autobusy MHD, noční autobusy, loď,
 regionální autobusy, vlaky) v ní jde kliknutím vypnout a zapnout a ukazuje, kolik vozidel je právě na trati.
+Dvojklik (nebo Shift + klik) nechá zapnutý jen ten jeden druh, druhý dvojklik vrátí všechny; výběr se ukládá
+do adresy jako `#druhy=tram,train`. Graf v časové ose se přizpůsobuje zapnutým druhům, ukazuje špičku dne
+a po najetí myší (nebo při tažení prstem) čas a počet vozidel v dané minutě.
+
+Tlačítko **Provést dnem** spustí komentovanou prohlídku: asi za minutu proletí celý den v sedmi zastaveních
+(noční klid, ranní rozjezd, ranní špička, poledne, odpolední špička, večer, konec dne) s titulky spočítanými
+z jízdního řádu. **Další** přeskočí na následující zastavení, **Ukončit** nebo jakýkoli zásah do mapy, času
+či rychlosti prohlídku ukončí. V adrese je jako `#prohlidka`, odkaz s ním ji rovnou spustí.
 
 Kliknutí na zastávku otevře kartu obce: počet odjezdů za den, linky, odjezdy po hodinách, první ranní
 spojení do centra Brna a nejdelší pauzu mezi odjezdy (5–22 h); u Brna jen počet odjezdů ze všech zastávek.
@@ -63,7 +71,9 @@ Stav stránky se zapisuje za `#`, parametry se spojují `&`:
 | `obec=Název` | otevřená karta obce |
 | `dojezd`, `dojezd=Název zastávky` | dojezd do hodiny z obce / ze zastávky (jen spolu s `obec=`) |
 | `1953` | režim Brno v roce 1953 |
+| `prohlidka` | spuštěná prohlídka dne |
 | `bezsite` | vypnutá síť linek |
+| `druhy=tram,train` | jen vybrané druhy dopravy (`tram`, `trol`, `bus`, `night`, `boat`, `reg`, `train`) |
 | `expozice` | Dlouhá expozice |
 | `rekordy` | karta Rekordy dne |
 | `cas=HH:MM` | čas na mapě, přehrávání se pozastaví |
