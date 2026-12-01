@@ -162,7 +162,7 @@ a vkládají se do `index.html` jako řádek `const SHP=...`. Po změně jízdn�
 je potřeba je přepočítat (`tools/update_day.sh` to dělá sám):
 
 ```bash
-curl -L -o ids_jmk_sit.geojson "https://data.brno.cz/api/download/v1/items/791c63fd7190477196de14a05177757c/geojson?layers=0"
+curl -o ids_jmk_sit.geojson "https://gis.brno.cz/ags1/rest/services/ODAE/ODAE_ids_jmk_sit/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
 curl -o transit_routes.geojson "https://services6.arcgis.com/fUWVlHWZNxUvTUh8/arcgis/rest/services/transit_routes/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
 python3 tools/build_shapes.py --html index.html --network ids_jmk_sit.geojson --lines transit_routes.geojson
 ```
