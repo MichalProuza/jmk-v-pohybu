@@ -11,7 +11,7 @@ trap 'rm -rf "$TMP"' EXIT
 echo "== stahuji podklady" >&2
 curl -fsSL --retry 3 --retry-delay 10 -o "$TMP/gtfs.zip" "https://kordis-jmk.cz/gtfs/gtfs.zip"
 curl -fsSL --retry 3 --retry-delay 10 -o "$TMP/ids_jmk_sit.geojson" \
-  "https://data.brno.cz/api/download/v1/items/791c63fd7190477196de14a05177757c/geojson?layers=0"
+  "https://gis.brno.cz/ags1/rest/services/ODAE/ODAE_ids_jmk_sit/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
 curl -fsSL --retry 3 --retry-delay 10 -o "$TMP/transit_routes.geojson" \
   "https://services6.arcgis.com/fUWVlHWZNxUvTUh8/arcgis/rest/services/transit_routes/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
 python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).testzip()" "$TMP/gtfs.zip"
