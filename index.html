@@ -64,8 +64,9 @@ button:focus-visible,input:focus-visible,#scrub:focus-visible{outline:2px solid 
 
 .finder{flex-wrap:wrap;position:fixed;left:20px;top:calc(128px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:flex-start;z-index:5}
 .histB[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#histB,#recB,#listB,#tourB{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:9px 12px;border-radius:10px;font-size:15px;white-space:nowrap}
-#histB[aria-pressed="true"],#recB[aria-pressed="true"],#tourB[aria-pressed="true"],#listB[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#xmasB[hidden]{display:none}
+#histB,#recB,#listB,#tourB,#xmasB{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:9px 12px;border-radius:10px;font-size:15px;white-space:nowrap}
+#histB[aria-pressed="true"],#recB[aria-pressed="true"],#tourB[aria-pressed="true"],#xmasB[aria-pressed="true"],#listB[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .swipe{position:fixed;top:0;bottom:0;width:28px;margin-left:-14px;cursor:ew-resize;touch-action:none;z-index:3}
 .swipe[hidden]{display:none}
 .swipe::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
@@ -131,7 +132,7 @@ body.hist-on .clock .t,body.hist-on .clock .n{text-shadow:0 1px 6px rgba(0,0,0,.
   body.hb-min .attr{top:calc(236px + env(safe-area-inset-top,0px))}
   body.hist-on .legend{display:none}
   .attr{bottom:auto;top:calc(358px + env(safe-area-inset-top,0px));font-size:9.5px;max-width:none;right:8px}
-  #histB,#recB,#listB,#tourB{padding:9px 10px;font-size:14px}
+  #histB,#recB,#listB,#tourB,#xmasB{padding:9px 10px;font-size:14px}
   body.tour-on .dock .ctrls,body.tour-on .legend,body.tour-on .key-help{display:none}.tour p{font-size:16px}
   .card{left:8px;right:8px;width:auto;top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:58%}
   body.card-open .dock{display:none}
@@ -170,6 +171,7 @@ body.hist-on .clock .t,body.hist-on .clock .n{text-shadow:0 1px 6px rgba(0,0,0,.
   <button id="tourB" aria-pressed="false" aria-controls="tour" title="Komentovaný průlet celým dnem, asi 75 sekund">Provést dnem</button>
   <button id="recB" aria-pressed="false" aria-controls="rec">Rekordy dne</button>
   <button id="listB" aria-expanded="false" aria-controls="tripList">Spoje na trati</button>
+  <button id="xmasB" aria-pressed="false" hidden title="Vánoční režim: noc, sníh, vozidla jako světýlka vánočního řetězu a strom na náměstí Svobody">Vánoce</button>
 </div>
 <div class="histbar" id="histBar" hidden>
   <button class="hbt" id="hbT" aria-expanded="false" aria-controls="histBar">Tramvaje a čtvrti ▾</button>
@@ -335,6 +337,21 @@ saveB.onclick=()=>{const fh=Math.round(48*dpr),c=document.createElement('canvas'
   x.fillStyle=css['ink-2'];x.font='500 13px '+ff;x.textAlign='right';x.fillText('Spoje IDS JMK podle jízdního řádu · michalprouza.github.io/jmk-v-pohybu',W-16,24);
   c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`jmk-v-pohybu-${DATA.date}-${clk.textContent.replace(':','')}.png`;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},'image/png');};
+// ===== Vánoce: tmavá noc, vozidla jako světýlka vánočního řetězu, sníh a strom na náměstí Svobody (v adrese #vanoce)
+const XC=['#FF4B4F','#FFC23D','#3CD06E','#4AA3FF','#FFF3D6'],XORD=[0,1,2,3,4,5,6,7,8,9],still=matchMedia('(prefers-reduced-motion: reduce)').matches,xmasB=document.getElementById('xmasB');
+let xmas=false;const XSN=Array.from({length:innerWidth<640?70:160},()=>[Math.random(),Math.random(),.8+Math.random()*1.7,.5+Math.random(),Math.random()*6.283]);  // vločka: x, y (0–1), poloměr, rychlost, fáze
+function setXmas(v){xmas=v;xmasB.setAttribute('aria-pressed',v);if(v){xmasB.hidden=false;document.documentElement.dataset.theme='dark';}else document.documentElement.removeAttribute('data-theme');setHash();}
+xmasB.onclick=()=>setXmas(!xmas);
+function drawSnow(now,dt){ctx.fillStyle='#fff';ctx.globalAlpha=.8;ctx.beginPath();
+  for(const f of XSN){if(!still){f[1]+=dt*f[3]*.04;if(f[1]>1)f[1]-=1;}const x=((f[0]+Math.sin(now/1700+f[4])*.012)%1+1)%1*W,y=f[1]*H;ctx.moveTo(x+f[2],y);ctx.arc(x,y,f[2],0,6.283);}
+  ctx.fill();ctx.globalAlpha=1;}
+function drawTree(){const s=Math.max(16,Math.min(56,view.z/220)),x=W/2+((16.6083-16.61)*kx-view.cx)*view.z,y=H/2+(-(49.1951-lat0)-view.cy)*view.z-(view.z<2000?13:0);
+  if(x<-s||x>W+s||y<0||y>H+s*2)return;
+  ctx.fillStyle='#7A5230';ctx.fillRect(x-s*.07,y-s*.16,s*.14,s*.16);ctx.fillStyle='#1F8A4C';ctx.beginPath();
+  for(const[b,w,h]of[[.14,.42,.46],[.4,.33,.42],[.64,.24,.4]]){ctx.moveTo(x-s*w,y-s*b);ctx.lineTo(x+s*w,y-s*b);ctx.lineTo(x,y-s*(b+h));}ctx.fill();
+  const L=[[-.2,.24,0],[.12,.3,1],[-.05,.5,3],[.14,.55,0],[-.1,.74,1],[.05,.8,3]],n=still?0:Math.floor(performance.now()/500);
+  for(let i=0;i<L.length;i++){ctx.fillStyle=XC[(L[i][2]+i+n)%4];ctx.beginPath();ctx.arc(x+s*L[i][0],y-s*L[i][1],Math.max(1,s*.05),0,6.283);ctx.fill();}
+  ctx.fillStyle='#FFC23D';ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=s*(i%2?.07:.17);ctx.lineTo(x+Math.cos(a)*q,y-s*1.06+Math.sin(a)*q);}ctx.fill();}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(live&&!playing)setLive(false);
   if(tour)tourStep(dt);
@@ -346,21 +363,24 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   for(const i of[recTrip,vTrip]){if(i<0)continue;const pl=[],tr=trips[i];trail(tr,tr.a,tr.b,pl);ctx.strokeStyle=css['ink'];ctx.globalAlpha=.5;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.beginPath();ctx.moveTo(pl[0],pl[1]);for(let i=2;i<pl.length;i+=2)ctx.lineTo(pl[i],pl[i+1]);ctx.stroke();ctx.globalAlpha=1;}
   cnts.fill(0);const r=Math.max(1.8,Math.min(5,view.z/1300)),tail=live?30:Math.min(150,speed*0.12);ctx.lineCap='round';
-  const B=MODES.map(()=>[]),BD=MODES.map(()=>[]);
-  for(let i=0;i<trips.length;i++){const tr=trips[i];if(tr.a>t)break;if(tr.b<t||!on[tr.m])continue;const p=posAt(tr,t);
-    if(iso||sel>=0&&!hit[i]){BD[tr.m].push(px(p),py(p));continue;}
-    const pl=[];trail(tr,Math.max(tr.a,t-tail),t,pl);B[tr.m].push(pl);}
-  ctx.globalAlpha=.16;for(const k of DRAW){const a=BD[k];if(!a.length)continue;ctx.fillStyle=css[MODES[k][0]];ctx.beginPath();
+  const ord=xmas?XORD:DRAW,B=XORD.map(()=>[]),BD=XORD.map(()=>[]);  // o Vánocích se vozidla neřadí podle druhu, ale do 10 skupin světýlek (5 barev × 2 fáze blikání)
+  for(let i=0;i<trips.length;i++){const tr=trips[i];if(tr.a>t)break;if(tr.b<t||!on[tr.m])continue;const p=posAt(tr,t),k=xmas?i%10:tr.m;cnts[tr.m]++;
+    if(iso||sel>=0&&!hit[i]){BD[k].push(px(p),py(p));continue;}
+    const pl=[];trail(tr,Math.max(tr.a,t-tail),t,pl);B[k].push(pl);}
+  ctx.globalAlpha=.16;for(const k of ord){const a=BD[k];if(!a.length)continue;ctx.fillStyle=xmas?XC[k%5]:css[MODES[k][0]];ctx.beginPath();
     for(let i=0;i<a.length;i+=2){ctx.moveTo(a[i]+r*.8,a[i+1]);ctx.arc(a[i],a[i+1],r*.8,0,6.283);}ctx.fill();}ctx.globalAlpha=1;
-  for(const k of DRAW){const a=B[k];if(!a.length)continue;const col=css[MODES[k][0]];ctx.strokeStyle=col;ctx.fillStyle=col;
-    const rr=k===6?r*1.6:r;ctx.lineWidth=rr*1.1;ctx.lineJoin='round';ctx.globalAlpha=.35;ctx.beginPath();
-    for(const pl of a){ctx.moveTo(pl[0],pl[1]);for(let i=2;i<pl.length;i+=2)ctx.lineTo(pl[i],pl[i+1]);}ctx.stroke();ctx.globalAlpha=1;ctx.beginPath();
-    for(const pl of a){const x=pl[pl.length-2],y=pl[pl.length-1];ctx.moveTo(x+rr,y);ctx.arc(x,y,rr,0,6.283);}ctx.fill();
-    if(k===6){ctx.lineWidth=1.2;ctx.strokeStyle=css['bg'];ctx.stroke();}cnts[k]=a.length;}
-  for(let k=0;k<NM;k++)cnts[k]+=BD[k].length/2;
+  for(const k of ord){const a=B[k];if(!a.length)continue;const col=xmas?XC[k%5]:css[MODES[k][0]],tw=xmas&&!still?.62+.38*Math.sin(now/330+k*2.4):1;ctx.strokeStyle=col;ctx.fillStyle=col;
+    const rr=!xmas&&k===6?r*1.6:r;ctx.lineWidth=rr*1.1;ctx.lineJoin='round';ctx.globalAlpha=.35*tw;ctx.beginPath();
+    for(const pl of a){ctx.moveTo(pl[0],pl[1]);for(let i=2;i<pl.length;i+=2)ctx.lineTo(pl[i],pl[i+1]);}ctx.stroke();
+    if(xmas){ctx.globalAlpha=.2*tw;ctx.beginPath();for(const pl of a){const x=pl[pl.length-2],y=pl[pl.length-1];ctx.moveTo(x+rr*2.5,y);ctx.arc(x,y,rr*2.5,0,6.283);}ctx.fill();}  // záře světýlka
+    ctx.globalAlpha=tw;ctx.beginPath();
+    for(const pl of a){const x=pl[pl.length-2],y=pl[pl.length-1];ctx.moveTo(x+rr,y);ctx.arc(x,y,rr,0,6.283);}ctx.fill();ctx.globalAlpha=1;
+    if(!xmas&&k===6){ctx.lineWidth=1.2;ctx.strokeStyle=css['bg'];ctx.stroke();}}
+  if(xmas)drawTree();
   if(sel>=0)drawSel();
   if(vTrip>=0&&t>=trips[vTrip].a&&t<=trips[vTrip].b){const p=posAt(trips[vTrip],t);ctx.strokeStyle=css['ink'];ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px(p),py(p),r+7,0,6.283);ctx.stroke();}
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(lab,netDx(),netDy());
+  if(xmas){ctx.setTransform(dpr,0,0,dpr,0,0);drawSnow(now,dt);}
   const hh=Math.floor(t/3600),mm=Math.floor(t%3600/60);clk.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   cnt.textContent=cnts.reduce((a,b)=>a+b,0);MODES.forEach((m,k)=>{legB[k].textContent=on[k]?cnts[k]:'–'});
   if(!tripList.hidden)listStep();
@@ -641,7 +661,7 @@ async function share(btn){const url=shareUrl(),txt=btn.textContent;
   catch(e){if(e&&e.name==='AbortError')return;prompt('Zkopíruj odkaz:',url);}}
 shareB.onclick=()=>share(shareB);document.getElementById('vShare').onclick=e=>share(e.currentTarget);
 // hash
-function hashParts(){return[sel>=0?'obec='+encodeURIComponent(PL[sel][0]):'',iso?(selStop>=0?'dojezd='+encodeURIComponent(stopName(selStop)):'dojezd'):'',typeof hist!=='undefined'&&hist?'1953':'',lines?'':'bezsite',on.every(Boolean)?'':'druhy='+MODES.filter((m,k)=>on[k]).map(m=>m[0]).join(','),typeof expo!=='undefined'&&expo?'expozice':'',typeof rec!=='undefined'&&!rec.hidden?'rekordy':'',tour?'prohlidka':''].filter(Boolean);}
+function hashParts(){return[sel>=0?'obec='+encodeURIComponent(PL[sel][0]):'',iso?(selStop>=0?'dojezd='+encodeURIComponent(stopName(selStop)):'dojezd'):'',typeof hist!=='undefined'&&hist?'1953':'',lines?'':'bezsite',on.every(Boolean)?'':'druhy='+MODES.filter((m,k)=>on[k]).map(m=>m[0]).join(','),typeof expo!=='undefined'&&expo?'expozice':'',typeof rec!=='undefined'&&!rec.hidden?'rekordy':'',tour?'prohlidka':'',typeof xmas!=='undefined'&&xmas?'vanoce':''].filter(Boolean);}
 function setHash(){const h=hashParts().join('&');try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search);}catch(e){}}
 // click on map selects nearest place
 let downAt=null;map.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY,performance.now()];});
@@ -766,6 +786,7 @@ resize();fit();readCss();setPlayIcon();
 {const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/obec=([^&]+)/);
  {const n=pragueNow();if(n.d!==DATA.date)nowB.hidden=true;}  // Teď jen v den jízdního řádu
  if(/1953/.test(h))setHist(true);if(/(^|&)bezsite($|&)/.test(h))setLines(false);{const d=h.match(/(?:^|&)druhy=([^&]*)/);if(d){const a=d[1].split(',');setModes(MODES.map(m=>a.includes(m[0])));}}if(/(^|&)expozice($|&)/.test(h))setExpo(true);if(/(^|&)rekordy($|&)/.test(h))setRec(true);
+ {const d=new Date(),mo=d.getMonth();if(/(^|&)vanoce($|&)/.test(h))setXmas(true);else xmasB.hidden=!(mo===11||mo===0&&d.getDate()<=6);}  // tlačítko Vánoce jen od prosince do Tří králů
  if(m){const i=PL.findIndex(p=>p[0]===m[1]);if(i>=0)select(i);}
  const tm=h.match(/(?:^|&)cas=(\d{1,2}):(\d{2})/),pv=h.match(/(?:^|&)pohled=([\d.]+),([\d.]+),(\d+)/),sp=h.match(/(?:^|&)spoj=([^@&]+)@(\d{1,2}):(\d{2})/);
  if(tm){t=Math.min(86340,tm[1]*3600+tm[2]*60);playing=false;setPlayIcon();}
