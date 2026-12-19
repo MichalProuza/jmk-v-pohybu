@@ -49,6 +49,10 @@ přetočení času zpět se překreslí celý. Tlačítko **Uložit obrázek** (
 stáhne mapu jako PNG s popiskem
 (datum a časové rozpětí). V režimu Brno v roce 1953 uložení nejde, letecké snímky export neumožňují.
 
+Od prosince do Tří králů je v horní řadě tlačítko **Vánoce**: mapa přejde do noci, padá sníh, vozidla
+svítí a blikají jako světýlka vánočního řetězu (pět barev bez ohledu na druh dopravy, počty v legendě zůstávají
+po druzích) a na náměstí Svobody stojí rozsvícený strom. V adrese `#vanoce` (funguje celý rok).
+
 Tlačítko **Rekordy dne** otevře kartu se zajímavostmi spočítanými z jízdního řádu daného dne:
 nejvíc vozidel naráz, nejklidnější chvíle noci, počet spojů a ujeté kilometry, nejdelší
 a nejrychlejší spoj, linka s nejvíc spoji a obec s nejvíc odjezdy. U většiny je odkaz
@@ -76,6 +80,7 @@ Stav stránky se zapisuje za `#`, parametry se spojují `&`:
 | `druhy=tram,train` | jen vybrané druhy dopravy (`tram`, `trol`, `bus`, `night`, `boat`, `reg`, `train`) |
 | `expozice` | Dlouhá expozice |
 | `rekordy` | karta Rekordy dne |
+| `vanoce` | vánoční režim |
 | `cas=HH:MM` | čas na mapě, přehrávání se pozastaví |
 | `pohled=lon,lat,zoom` | výřez mapy (zoom pod 2000 = celý kraj) |
 | `spoj=linka@HH:MM` | otevře kartu spoje a sleduje ho |
